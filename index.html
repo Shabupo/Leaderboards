@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STI College Alabang — Virtual Tour Marketing Portal</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --sti-navy: #003366;
+      --sti-blue: #0057a8;
+      --sti-gold: #ffd200;
+      --sti-gold-dark: #e0b800;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* --- LOGIN VIEW --- */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, var(--sti-navy) 0%, var(--sti-blue) 100%);
+    }
+
+    .login-card {
+      background: var(--card);
+      width: 100%;
+      max-width: 420px;
+      border-radius: 14px;
+      padding: 36px 32px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      border-top: 6px solid var(--sti-gold);
+    }
+
+    .brand-tag {
+      display: inline-block;
+      background: var(--sti-navy);
+      color: var(--sti-gold);
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+
+    .login-card h1 {
+      font-size: 22px;
+      color: var(--sti-navy);
+      margin-bottom: 6px;
+    }
+
+    .login-card p {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .form-group input:focus {
+      border-color: var(--sti-blue);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--sti-blue);
+      color: #ffffff;
+      padding: 12px;
+      margin-top: 6px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--sti-navy);
+    }
+
+    .btn-gold {
+      background: var(--sti-gold);
+      color: var(--sti-navy);
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      background: var(--sti-gold-dark);
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .error-msg {
+      background: #fef2f2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    /* --- DASHBOARD VIEW --- */
+    .topbar {
+      background: var(--sti-navy);
+      color: #ffffff;
+      padding: 16px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 4px solid var(--sti-gold);
+    }
+
+    .topbar-title h2 {
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .topbar-title span {
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-pill {
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 6px 12px;
+      border-radius: 999px;
+      color: #e2e8f0;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .kpi-card .label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-card .value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--sti-navy);
+    }
+
+    .kpi-card .sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Course Breakdown */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .panel-header h3 {
+      font-size: 16px;
+      color: var(--sti-navy);
+    }
+
+    .course-bars {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+    }
+
+    .course-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .course-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--sti-blue);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .controls input,
+    .controls select {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    .controls input {
+      flex: 1;
+      min-width: 210px;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 700;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12px;
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .rank-1 {
+      background: var(--sti-gold);
+      color: var(--sti-navy);
+    }
+
+    .rank-2 {
+      background: #cbd5e1;
+      color: #0f172a;
+    }
+
+    .rank-3 {
+      background: #fed7aa;
+      color: #7c2d12;
+    }
+
+    .course-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #eff6ff;
+      color: var(--sti-blue);
+    }
+
+    .badge-chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .badge-chip {
+      font-size: 11px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    .feedback-cell {
+      max-width: 260px;
+      color: #334155;
+      word-break: break-word;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-view" class="login-wrapper">
+    <div class="login-card">
+      <div class="brand-tag">STI COLLEGE ALABANG</div>
+      <h1>Virtual Tour Portal</h1>
+      <p>Sign in with your authorized STI Marketing or Admissions account to view player leaderboards and export analytics.</p>
+
+      <div id="login-error" class="error-msg hidden"></div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="email">Staff Email</label>
+          <input type="email" id="email" placeholder="marketing@stialabang.edu.ph" required />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="Enter your password" required />
+        </div>
+        <button type="submit" id="login-btn" class="btn btn-primary">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- DASHBOARD SCREEN -->
+  <div id="dashboard-view" class="hidden">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h2>STI College Alabang — Campus Tour Analytics</h2>
+        <span>Live Player Leaderboard, Program Interest & Feedback</span>
+      </div>
+      <div class="topbar-actions">
+        <span id="user-email-label" class="user-pill">Signed in</span>
+        <button id="refresh-btn" class="btn btn-outline" type="button">Refresh</button>
+        <button id="export-btn" class="btn btn-gold" type="button">Export CSV</button>
+        <button id="logout-btn" class="btn btn-outline" type="button">Sign Out</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- KPI Summary -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="label">Total Players</div>
+          <div class="value" id="kpi-total">0</div>
+          <div class="sub">Unique devices recorded</div>
+        </div>
+        <div class="kpi-card">
+          <div class="label">Top Explored Program</div>
+          <div class="value" id="kpi-top-course">—</div>
+          <div class="sub" id="kpi-top-course-sub">No course data yet</div>
+        </div>
+        <div class="kpi-card">
+          <div class="label">Average Badges Earned</div>
+          <div class="value" id="kpi-avg-badges">0.0</div>
+          <div class="sub">Out of 9 total campus badges</div>
+        </div>
+        <div class="kpi-card">
+          <div class="label">Feedback Submitted</div>
+          <div class="value" id="kpi-feedback-count">0</div>
+          <div class="sub">Player comments recorded</div>
+        </div>
+      </section>
+
+      <!-- Program Breakdown -->
+      <section class="panel">
+        <div class="panel-header">
+          <h3>Program Interest Distribution</h3>
+        </div>
+        <div class="course-bars" id="course-bars"></div>
+      </section>
+
+      <!-- Leaderboard Table -->
+      <section class="panel">
+        <div class="panel-header">
+          <h3>Player Leaderboard & Records</h3>
+          <span id="record-count-label" style="font-size: 13px; color: var(--muted);">Showing 0 records</span>
+        </div>
+
+        <div class="controls">
+          <input type="text" id="search-input" placeholder="Search by player IGN or feedback..." />
+          <select id="course-filter">
+            <option value="ALL">All Programs</option>
+            <option value="BSIT">BSIT</option>
+            <option value="BSBA">BSBA</option>
+            <option value="BSHM">BSHM</option>
+            <option value="BSTM">BSTM</option>
+            <option value="None">Undecided / None</option>
+          </select>
+          <select id="sort-select">
+            <option value="rank">Sort: Highest Badges (Rank)</option>
+            <option value="recent">Sort: Most Recent</option>
+            <option value="ign">Sort: IGN (A–Z)</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Player IGN</th>
+                <th>Program</th>
+                <th>Badges Earned</th>
+                <th>Player Feedback</th>
+                <th>Last Updated</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-tbody">
+              <tr><td colspan="6" class="empty-state">Loading records...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://pimphdtafbjlgojbuuke.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_qsvRo0afTBVCpHCoIpQIDA_uCatPAjw";
+
+    const { createClient } = window.supabase;
+    const supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const BADGE_NAMES = {
+      "1st_qb": "Rules Master",
+      "3rd_qb": "Building Explorer",
+      "BSIT": "Basic Java",
+      "BSTM": "Travel Expert",
+      "BSBA": "Apt Manager",
+      "BSHM": "Cool Food",
+      "peace_maker": "Peace Maker",
+      "peace_keeper": "Peace Keeper",
+      "good_sport": "Good Sport"
+    };
+
+    const TRACKED_COURSES = ["BSIT", "BSBA", "BSHM", "BSTM", "None"];
+
+    let allPlayers = [];
+    let filteredPlayers = [];
+
+    // DOM Elements
+    const loginView = document.getElementById("login-view");
+    const dashboardView = document.getElementById("dashboard-view");
+    const loginForm = document.getElementById("login-form");
+    const loginBtn = document.getElementById("login-btn");
+    const loginError = document.getElementById("login-error");
+    const userEmailLabel = document.getElementById("user-email-label");
+
+    const refreshBtn = document.getElementById("refresh-btn");
+    const exportBtn = document.getElementById("export-btn");
+    const logoutBtn = document.getElementById("logout-btn");
+
+    const searchInput = document.getElementById("search-input");
+    const courseFilter = document.getElementById("course-filter");
+    const sortSelect = document.getElementById("sort-select");
+    const tbody = document.getElementById("leaderboard-tbody");
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function showError(msg) {
+      loginError.textContent = msg;
+      loginError.classList.remove("hidden");
+    }
+
+    function clearError() {
+      loginError.textContent = "";
+      loginError.classList.add("hidden");
+    }
+
+    async function initAuth() {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session) {
+        enterDashboard(session.user);
+      } else {
+        showLogin();
+      }
+    }
+
+    function showLogin() {
+      dashboardView.classList.add("hidden");
+      loginView.classList.remove("hidden");
+    }
+
+    function enterDashboard(user) {
+      loginView.classList.add("hidden");
+      dashboardView.classList.remove("hidden");
+      userEmailLabel.textContent = user.email || "STI Staff";
+      loadPlayers();
+    }
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearError();
+      loginBtn.disabled = true;
+      loginBtn.textContent = "Signing in...";
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      loginBtn.disabled = false;
+      loginBtn.textContent = "Sign In";
+
+      if (error) {
+        showError(error.message);
+        return;
+      }
+
+      if (data.user) {
+        enterDashboard(data.user);
+      }
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      await supabaseClient.auth.signOut();
+      allPlayers = [];
+      filteredPlayers = [];
+      showLogin();
+    });
+
+    refreshBtn.addEventListener("click", () => {
+      loadPlayers();
+    });
+
+    async function loadPlayers() {
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = "Loading...";
+      tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Fetching latest records...</td></tr>';
+
+      const { data, error } = await supabaseClient
+        .from("players")
+        .select("player_id, ign, course, badges_earned, badge_count, feedback, updated_at")
+        .order("badge_count", { ascending: false })
+        .order("updated_at", { ascending: true });
+
+      refreshBtn.disabled = false;
+      refreshBtn.textContent = "Refresh";
+
+      if (error) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state" style="color: var(--danger);">Error loading data: ${escapeHtml(error.message)}</td></tr>`;
+        return;
+      }
+
+      // Assign official rank based on badge_count DESC, updated_at ASC
+      allPlayers = (data || []).map((row, idx) => ({
+        ...row,
+        official_rank: idx + 1,
+        course_clean: row.course && row.course.trim() !== "" ? row.course.trim() : "None",
+        badges_list: Array.isArray(row.badges_earned) ? row.badges_earned : []
+      }));
+
+      updateSummaryMetrics();
+      applyFiltersAndRender();
+    }
+
+    function updateSummaryMetrics() {
+      const total = allPlayers.length;
+      document.getElementById("kpi-total").textContent = total;
+
+      // Count courses
+      const counts = { BSIT: 0, BSBA: 0, BSHM: 0, BSTM: 0, None: 0 };
+      let totalBadges = 0;
+      let feedbackCount = 0;
+
+      allPlayers.forEach((p) => {
+        const c = counts.hasOwnProperty(p.course_clean) ? p.course_clean : "None";
+        counts[c]++;
+        totalBadges += Number(p.badge_count || 0);
+        if (p.feedback && p.feedback.trim() !== "") {
+          feedbackCount++;
+        }
+      });
+
+      // Top program (excluding "None" unless no program is selected yet)
+      const academicPrograms = ["BSIT", "BSBA", "BSHM", "BSTM"];
+      let topProg = "—";
+      let topCount = 0;
+      academicPrograms.forEach((prog) => {
+        if (counts[prog] > topCount) {
+          topCount = counts[prog];
+          topProg = prog;
+        }
+      });
+
+      document.getElementById("kpi-top-course").textContent = topProg;
+      document.getElementById("kpi-top-course-sub").textContent =
+        topCount > 0 ? `${topCount} player${topCount === 1 ? "" : "s"} (${Math.round((topCount / Math.max(total, 1)) * 100)}%)` : "No program selected yet";
+
+      const avg = total > 0 ? (totalBadges / total).toFixed(1) : "0.0";
+      document.getElementById("kpi-avg-badges").textContent = avg;
+      document.getElementById("kpi-feedback-count").textContent = feedbackCount;
+
+      // Render course bars
+      const barsContainer = document.getElementById("course-bars");
+      barsContainer.innerHTML = TRACKED_COURSES.map((prog) => {
+        const count = counts[prog] || 0;
+        const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+        const label = prog === "None" ? "Undecided / None" : prog;
+        return `
+          <div class="course-item">
+            <div class="course-top">
+              <span>${escapeHtml(label)}</span>
+              <span>${count} (${pct}%)</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width: ${pct}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function applyFiltersAndRender() {
+      const query = searchInput.value.trim().toLowerCase();
+      const selectedCourse = courseFilter.value;
+      const sortBy = sortSelect.value;
+
+      filteredPlayers = allPlayers.filter((p) => {
+        const matchesCourse = selectedCourse === "ALL" || p.course_clean === selectedCourse;
+        const ignMatch = (p.ign || "").toLowerCase().includes(query);
+        const fbMatch = (p.feedback || "").toLowerCase().includes(query);
+        return matchesCourse && (query === "" || ignMatch || fbMatch);
+      });
+
+      if (sortBy === "recent") {
+        filteredPlayers.sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
+      } else if (sortBy === "ign") {
+        filteredPlayers.sort((a, b) => (a.ign || "").localeCompare(b.ign || ""));
+      } else {
+        filteredPlayers.sort((a, b) => a.official_rank - b.official_rank);
+      }
+
+      document.getElementById("record-count-label").textContent =
+        `Showing ${filteredPlayers.length} of ${allPlayers.length} record${allPlayers.length === 1 ? "" : "s"}`;
+
+      if (filteredPlayers.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No matching player records found.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filteredPlayers.map((p) => {
+        const rankClass =
+          p.official_rank === 1 ? "rank-1" :
+          p.official_rank === 2 ? "rank-2" :
+          p.official_rank === 3 ? "rank-3" : "";
+
+        const badgeChips = p.badges_list.length > 0
+          ? `<div class="badge-chip-wrap">${p.badges_list.map((b) => `<span class="badge-chip">${escapeHtml(BADGE_NAMES[b] || b)}</span>`).join("")}</div>`
+          : `<div style="font-size: 12px; color: var(--muted);">None yet</div>`;
+
+        const formattedDate = p.updated_at
+          ? new Date(p.updated_at).toLocaleString("en-PH", {
+              dateStyle: "medium",
+              timeStyle: "short"
+            })
+          : "—";
+
+        const feedbackText = p.feedback && p.feedback.trim() !== ""
+          ? escapeHtml(p.feedback)
+          : '<span style="color: var(--muted);">—</span>';
+
+        return `
+          <tr>
+            <td><span class="rank-badge ${rankClass}">#${p.official_rank}</span></td>
+            <td><strong>${escapeHtml(p.ign)}</strong></td>
+            <td><span class="course-pill">${escapeHtml(p.course_clean)}</span></td>
+            <td>
+              <strong>${Number(p.badge_count || 0)} / 9</strong>
+              ${badgeChips}
+            </td>
+            <td class="feedback-cell">${feedbackText}</td>
+            <td style="white-space: nowrap; color: var(--muted); font-size: 12.5px;">${escapeHtml(formattedDate)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    searchInput.addEventListener("input", applyFiltersAndRender);
+    courseFilter.addEventListener("change", applyFiltersAndRender);
+    sortSelect.addEventListener("change", applyFiltersAndRender);
+
+    // CSV Export for Excel
+    exportBtn.addEventListener("click", () => {
+      if (filteredPlayers.length === 0) {
+        alert("No records available to export.");
+        return;
+      }
+
+      const headers = [
+        "Rank",
+        "Player ID",
+        "Player IGN",
+        "Program",
+        "Badge Count",
+        "Badges Earned",
+        "Feedback",
+        "Last Updated"
+      ];
+
+      const csvEscape = (val) => {
+        const str = String(val ?? "").replace(/\r?\n|\r/g, " ");
+        return `"${str.replace(/"/g, '""')}"`;
+      };
+
+      const rows = filteredPlayers.map((p) => {
+        const readableBadges = p.badges_list.map((b) => BADGE_NAMES[b] || b).join("; ");
+        return [
+          p.official_rank,
+          p.player_id,
+          p.ign,
+          p.course_clean,
+          p.badge_count || 0,
+          readableBadges,
+          p.feedback || "",
+          p.updated_at || ""
+        ].map(csvEscape).join(",");
+      });
+
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+
+      const today = new Date().toISOString().slice(0, 10);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `STI_Campus_Tour_Report_${today}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    });
+
+    initAuth();
+  </script>
+</body>
+</html>
