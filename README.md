@@ -21,12 +21,14 @@ The official web analytics and leaderboard dashboard for the **2D Web-Based Virt
 
 The portal separates markup, styling, client logic, and security documentation into dedicated files for maintainability and clean auditing:
 
+```text
 Leaderboards/
 ├── index.html      # Semantic HTML structure for staff authentication and the analytics dashboard
 ├── style.css       # STI-branded responsive layout, KPI cards, progress bars, and table styling
 ├── app.js          # Supabase Auth session management, PostgREST queries, XSS escaping, and CSV export
 ├── pentest.md      # OWASP Web & API penetration test report detailing baseline tests and remediation
 └── README.md       # Project documentation, security architecture, and deployment notes
+```
 ---
 
 ## Features
